@@ -185,17 +185,104 @@ local pages = {
         note.Parent = page
     end,
     ["XP"] = function()
-        heading.Text = "XP"
+        heading.Text = "Farm guiado · XP y dinero"
         clearRows()
-        local note = Instance.new("TextLabel")
-        note.Size = UDim2.new(1, -4, 0, 80)
-        note.BackgroundTransparency = 1
-        note.TextWrapped = true
-        note.Text = "Panel informativo para registrar objetivos de progreso y zonas de exploración."
-        note.TextColor3 = Color3.fromRGB(205, 207, 222)
-        note.Font = Enum.Font.Gotham
-        note.TextSize = 14
-        note.Parent = page
+
+        local intro = Instance.new("TextLabel")
+        intro.Size = UDim2.new(1, -8, 0, 58)
+        intro.BackgroundTransparency = 1
+        intro.TextWrapped = true
+        intro.TextXAlignment = Enum.TextXAlignment.Left
+        intro.TextYAlignment = Enum.TextYAlignment.Top
+        intro.Text = "Prepara una ruta de pesca en barco. FISH HUB te guía; la compra del barco, navegación y pesca las realizas tú dentro de Fisch."
+        intro.TextColor3 = Color3.fromRGB(205, 207, 222)
+        intro.Font = Enum.Font.Gotham
+        intro.TextSize = 13
+        intro.Parent = page
+
+        local zoneLabel = Instance.new("TextLabel")
+        zoneLabel.Size = UDim2.new(1, -8, 0, 25)
+        zoneLabel.BackgroundTransparency = 1
+        zoneLabel.Text = "ZONA OBJETIVO"
+        zoneLabel.TextColor3 = Color3.fromRGB(190, 172, 235)
+        zoneLabel.Font = Enum.Font.GothamBold
+        zoneLabel.TextSize = 11
+        zoneLabel.TextXAlignment = Enum.TextXAlignment.Left
+        zoneLabel.Parent = page
+
+        local zoneChoice = Instance.new("TextButton")
+        zoneChoice.Size = UDim2.new(1, -8, 0, 38)
+        zoneChoice.BackgroundColor3 = Color3.fromRGB(39, 35, 58)
+        zoneChoice.Text = "Roslit Bay  ▾"
+        zoneChoice.TextColor3 = Color3.fromRGB(240, 235, 255)
+        zoneChoice.Font = Enum.Font.GothamMedium
+        zoneChoice.TextSize = 13
+        zoneChoice.Parent = page
+        Instance.new("UICorner", zoneChoice).CornerRadius = UDim.new(0, 7)
+
+        local choices = {"Roslit Bay", "Ancient Isle", "Northern Expedition", "Moosewood"}
+        local selected = 1
+        zoneChoice.MouseButton1Click:Connect(function()
+            selected = selected % #choices + 1
+            zoneChoice.Text = choices[selected] .. "  ▾"
+        end)
+
+        local objective = Instance.new("TextLabel")
+        objective.Size = UDim2.new(1, -8, 0, 42)
+        objective.BackgroundTransparency = 1
+        objective.TextWrapped = true
+        objective.TextXAlignment = Enum.TextXAlignment.Left
+        objective.Text = "Objetivo: ganar XP y dinero pescando. La rentabilidad depende de tu nivel, equipo y condiciones del juego."
+        objective.TextColor3 = Color3.fromRGB(170, 174, 194)
+        objective.Font = Enum.Font.Gotham
+        objective.TextSize = 12
+        objective.Parent = page
+
+        local start = Instance.new("TextButton")
+        start.Size = UDim2.new(1, -8, 0, 42)
+        start.BackgroundColor3 = Color3.fromRGB(105, 72, 185)
+        start.Text = "Preparar ruta"
+        start.TextColor3 = Color3.fromRGB(255, 255, 255)
+        start.Font = Enum.Font.GothamBold
+        start.TextSize = 14
+        start.Parent = page
+        Instance.new("UICorner", start).CornerRadius = UDim.new(0, 8)
+
+        local result = Instance.new("TextLabel")
+        result.Size = UDim2.new(1, -8, 0, 108)
+        result.BackgroundColor3 = Color3.fromRGB(29, 31, 46)
+        result.TextColor3 = Color3.fromRGB(220, 222, 238)
+        result.TextWrapped = true
+        result.TextXAlignment = Enum.TextXAlignment.Left
+        result.TextYAlignment = Enum.TextYAlignment.Top
+        result.Font = Enum.Font.Gotham
+        result.TextSize = 12
+        result.Text = "Tu ruta aparecerá aquí después de confirmar."
+        result.Parent = page
+        Instance.new("UICorner", result).CornerRadius = UDim.new(0, 7)
+
+        local confirm = Instance.new("TextButton")
+        confirm.Size = UDim2.new(1, -8, 0, 38)
+        confirm.BackgroundColor3 = Color3.fromRGB(53, 105, 83)
+        confirm.Text = "Confirmar ruta"
+        confirm.TextColor3 = Color3.fromRGB(240, 255, 246)
+        confirm.Font = Enum.Font.GothamBold
+        confirm.TextSize = 13
+        confirm.Visible = false
+        confirm.Parent = page
+        Instance.new("UICorner", confirm).CornerRadius = UDim.new(0, 8)
+
+        start.MouseButton1Click:Connect(function()
+            result.Text = "¿Preparar una guía hacia " .. choices[selected] .. "? No se moverá tu personaje ni se comprará un barco automáticamente."
+            confirm.Visible = true
+        end)
+
+        confirm.MouseButton1Click:Connect(function()
+            local destination = choices[selected]
+            result.Text = "RUTA PREPARADA · " .. destination .. "\\n1. Ve al vendedor de barcos y compra uno si aún no tienes.\\n2. Navega hasta " .. destination .. ".\\n3. Pesca allí y vende tus capturas cuando te convenga.\\n4. Revisa tu XP y dinero para medir el progreso.\\n\\nFISH HUB no controla el barco ni automatiza la pesca en servidores públicos."
+            confirm.Visible = false
+            status.Text = "Guía preparada: " .. destination
+        end)
     end,
     ["Ajustes"] = function()
         heading.Text = "Ajustes"
