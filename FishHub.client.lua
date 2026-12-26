@@ -288,36 +288,44 @@ local pages = {
         heading.Text = "AUTO PESCA"
         clearRows()
 
-        local autoShakeEnabled = false
-        local shakeButton = Instance.new("TextButton")
-        shakeButton.Size = UDim2.new(1, -8, 0, 48)
-        shakeButton.BackgroundColor3 = Color3.fromRGB(53, 105, 83)
-        shakeButton.Text = "AUTO SHAKE : ENABLE"
-        shakeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-        shakeButton.Font = Enum.Font.GothamBold
-        shakeButton.TextSize = 14
-        shakeButton.Parent = page
-        Instance.new("UICorner", shakeButton).CornerRadius = UDim.new(0, 8)
+        local controls = {
+            {name = "AUTO ROD", enabled = false},
+            {name = "AUTO SHAKE", enabled = false},
+            {name = "AUTO PESCA", enabled = false},
+            {name = "AUTO CAST", enabled = false},
+        }
 
-        shakeButton.MouseButton1Click:Connect(function()
-            autoShakeEnabled = not autoShakeEnabled
-            if autoShakeEnabled then
-                shakeButton.Text = "AUTO SHAKE : DISABLE"
-                shakeButton.BackgroundColor3 = Color3.fromRGB(105, 48, 62)
-                status.Text = "Auto Shake: activado en el panel"
-            else
-                shakeButton.Text = "AUTO SHAKE : ENABLE"
-                shakeButton.BackgroundColor3 = Color3.fromRGB(53, 105, 83)
-                status.Text = "Auto Shake: desactivado"
-            end
-        end)
+        for _, control in ipairs(controls) do
+            local toggle = Instance.new("TextButton")
+            toggle.Size = UDim2.new(1, -8, 0, 48)
+            toggle.BackgroundColor3 = Color3.fromRGB(53, 105, 83)
+            toggle.Text = control.name .. " : ENABLE"
+            toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+            toggle.Font = Enum.Font.GothamBold
+            toggle.TextSize = 14
+            toggle.Parent = page
+            Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 8)
+
+            toggle.MouseButton1Click:Connect(function()
+                control.enabled = not control.enabled
+                if control.enabled then
+                    toggle.Text = control.name .. " : DISABLE"
+                    toggle.BackgroundColor3 = Color3.fromRGB(105, 48, 62)
+                    status.Text = control.name .. ": activado en la interfaz"
+                else
+                    toggle.Text = control.name .. " : ENABLE"
+                    toggle.BackgroundColor3 = Color3.fromRGB(53, 105, 83)
+                    status.Text = control.name .. ": desactivado"
+                end
+            end)
+        end
 
         local note = Instance.new("TextLabel")
-        note.Size = UDim2.new(1, -8, 0, 48)
+        note.Size = UDim2.new(1, -8, 0, 66)
         note.BackgroundTransparency = 1
         note.TextWrapped = true
         note.TextXAlignment = Enum.TextXAlignment.Left
-        note.Text = "El botón cambia de estado en la interfaz; no activa automatización del minijuego de Fisch."
+        note.Text = "Estos cuatro controles guardan su estado visual. No ejecutan acciones de pesca en Fisch ni automatizan experiencias de terceros."
         note.TextColor3 = Color3.fromRGB(165, 168, 188)
         note.Font = Enum.Font.Gotham
         note.TextSize = 12
