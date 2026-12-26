@@ -393,10 +393,51 @@ for _, tabName in ipairs(tabOrder) do
     y = y + 45
 end
 
--- Drag support
+-- Minimize button and movable floating logo
+local minimize = Instance.new("TextButton")
+minimize.Name = "MinimizeButton"
+minimize.AnchorPoint = Vector2.new(1, 0)
+minimize.Position = UDim2.new(1, -9, 0, 8)
+minimize.Size = UDim2.fromOffset(30, 30)
+minimize.BackgroundColor3 = Color3.fromRGB(73, 53, 119)
+minimize.Text = "—"
+minimize.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimize.Font = Enum.Font.GothamBold
+minimize.TextSize = 18
+minimize.ZIndex = 5
+minimize.Parent = main
+Instance.new("UICorner", minimize).CornerRadius = UDim.new(1, 0)
+
+local bubble = Instance.new("TextButton")
+bubble.Name = "FishHubFloatingLogo"
+bubble.Size = UDim2.fromOffset(54, 54)
+bubble.Position = UDim2.new(1, -76, 0.58, 0)
+bubble.BackgroundColor3 = Color3.fromRGB(75, 48, 130)
+bubble.Text = "FH"
+bubble.TextColor3 = Color3.fromRGB(255, 255, 255)
+bubble.Font = Enum.Font.GothamBlack
+bubble.TextSize = 17
+bubble.Visible = false
+bubble.ZIndex = 20
+bubble.Parent = gui
+Instance.new("UICorner", bubble).CornerRadius = UDim.new(1, 0)
+local bubbleStroke = Instance.new("UIStroke")
+bubbleStroke.Color = Color3.fromRGB(185, 145, 255)
+bubbleStroke.Thickness = 2
+bubbleStroke.Parent = bubble
+
+local function setMinimized(value)
+    main.Visible = not value
+    bubble.Visible = value
+end
+minimize.MouseButton1Click:Connect(function()
+    setMinimized(true)
+end)
+
+-- Drag support for the main window
 local dragging, dragInput, dragStart, startPos
 local top = Instance.new("TextButton")
-top.Size = UDim2.new(1, -158, 0, 18)
+top.Size = UDim2.new(1, -202, 0, 18)
 top.Position = UDim2.fromOffset(158, 0)
 top.BackgroundTransparency = 1
 top.Text = ""
@@ -423,6 +464,49 @@ game:GetService("UserInputService").InputChanged:Connect(function(input)
     if dragging and input == dragInput then
         local delta = input.Position - dragStart
         main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- The floating FH logo can be dragged with mouse or touch.
+local UserInputService = game:GetService("UserInputService")
+local bubbleDragInput, bubbleStart, bubbleStartPos
+local bubbleMoved = false
+
+bubble.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        bubbleDragInput = input
+        bubbleStart = input.Position
+        bubbleStartPos = bubble.Position
+        bubbleMoved = false
+    end
+end)
+
+bubble.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        bubbleDragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if bubbleStart and input == bubbleDragInput then
+        local delta = input.Position - bubbleStart
+        if math.abs(delta.X) + math.abs(delta.Y) > 6 then
+            bubbleMoved = true
+        end
+        bubble.Position = UDim2.new(
+            bubbleStartPos.X.Scale, bubbleStartPos.X.Offset + delta.X,
+            bubbleStartPos.Y.Scale, bubbleStartPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if bubbleStart and (input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch) then
+        if not bubbleMoved then
+            setMinimized(false)
+        end
+        bubbleStart = nil
+        bubbleDragInput = nil
     end
 end)
 
