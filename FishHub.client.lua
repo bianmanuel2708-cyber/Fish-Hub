@@ -284,6 +284,82 @@ local pages = {
             status.Text = "Guía preparada: " .. destination
         end)
     end,
+    ["AUTO PESCA"] = function()
+        heading.Text = "AUTO PESCA"
+        clearRows()
+
+        local intro = Instance.new("TextLabel")
+        intro.Size = UDim2.new(1, -8, 0, 58)
+        intro.BackgroundTransparency = 1
+        intro.TextWrapped = true
+        intro.TextXAlignment = Enum.TextXAlignment.Left
+        intro.Text = "Panel principal de pesca. En Fisch público, estos controles son informativos y no accionan la caña ni automatizan el minijuego."
+        intro.TextColor3 = Color3.fromRGB(205, 207, 222)
+        intro.Font = Enum.Font.Gotham
+        intro.TextSize = 13
+        intro.Parent = page
+
+        local state = Instance.new("TextLabel")
+        state.Size = UDim2.new(1, -8, 0, 38)
+        state.BackgroundColor3 = Color3.fromRGB(29, 31, 46)
+        state.Text = "ESTADO: EN ESPERA"
+        state.TextColor3 = Color3.fromRGB(220, 207, 255)
+        state.Font = Enum.Font.GothamBold
+        state.TextSize = 13
+        state.Parent = page
+        Instance.new("UICorner", state).CornerRadius = UDim.new(0, 7)
+
+        local guide = Instance.new("TextLabel")
+        guide.Size = UDim2.new(1, -8, 0, 105)
+        guide.BackgroundTransparency = 1
+        guide.TextWrapped = true
+        guide.TextXAlignment = Enum.TextXAlignment.Left
+        guide.TextYAlignment = Enum.TextYAlignment.Top
+        guide.Text = "GUÍA DE PESCA\\n1. Equipa tu caña.\\n2. Lanza manualmente.\\n3. Durante el minijuego, sigue el movimiento del pez con los controles del juego.\\n4. Al terminar, revisa las recompensas."
+        guide.TextColor3 = Color3.fromRGB(205, 207, 222)
+        guide.Font = Enum.Font.Gotham
+        guide.TextSize = 13
+        guide.Parent = page
+
+        local cast = Instance.new("TextButton")
+        cast.Size = UDim2.new(1, -8, 0, 40)
+        cast.BackgroundColor3 = Color3.fromRGB(81, 59, 137)
+        cast.Text = "Registrar lanzamiento manual"
+        cast.TextColor3 = Color3.fromRGB(255, 255, 255)
+        cast.Font = Enum.Font.GothamBold
+        cast.TextSize = 13
+        cast.Parent = page
+        Instance.new("UICorner", cast).CornerRadius = UDim.new(0, 8)
+        cast.MouseButton1Click:Connect(function()
+            state.Text = "ESTADO: LANZAMIENTO REGISTRADO"
+        end)
+
+        local mini = Instance.new("TextButton")
+        mini.Size = UDim2.new(1, -8, 0, 40)
+        mini.BackgroundColor3 = Color3.fromRGB(53, 105, 83)
+        mini.Text = "Minijuego iniciado (guía)"
+        mini.TextColor3 = Color3.fromRGB(240, 255, 246)
+        mini.Font = Enum.Font.GothamBold
+        mini.TextSize = 13
+        mini.Parent = page
+        Instance.new("UICorner", mini).CornerRadius = UDim.new(0, 8)
+        mini.MouseButton1Click:Connect(function()
+            state.Text = "ESTADO: SIGUE EL PEZ MANUALMENTE"
+        end)
+
+        local stop = Instance.new("TextButton")
+        stop.Size = UDim2.new(1, -8, 0, 36)
+        stop.BackgroundColor3 = Color3.fromRGB(105, 48, 62)
+        stop.Text = "Detener / reiniciar panel"
+        stop.TextColor3 = Color3.fromRGB(255, 238, 240)
+        stop.Font = Enum.Font.GothamBold
+        stop.TextSize = 12
+        stop.Parent = page
+        Instance.new("UICorner", stop).CornerRadius = UDim.new(0, 8)
+        stop.MouseButton1Click:Connect(function()
+            state.Text = "ESTADO: EN ESPERA"
+        end)
+    end,
     ["Ajustes"] = function()
         heading.Text = "Ajustes"
         clearRows()
@@ -300,7 +376,9 @@ local pages = {
 }
 
 local y = 72
-for tabName, render in pairs(pages) do
+local tabOrder = {"AUTO PESCA", "Zonas", "Viaje", "Dinero", "XP", "Ajustes"}
+for _, tabName in ipairs(tabOrder) do
+    local render = pages[tabName]
     local button = Instance.new("TextButton")
     button.Position = UDim2.fromOffset(10, y)
     button.Size = UDim2.new(1, -20, 0, 38)
